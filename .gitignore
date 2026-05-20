@@ -1,0 +1,8 @@
+/build/
+/out/
+/packages/
+/.vs/
+/.winapp/
+/.winapp-tools/
+CMakeUserPresets.json
+*.user

@@ -1,0 +1,30 @@
+# Add XAML sources to a target (no symlinks or copies; works on all generators and CMake configurations).
+include_guard()
+
+function(target_xaml_sources TARGET)
+    cmake_parse_arguments(txs "" "VS_XAML_TYPE" "" ${ARGN})
+
+    set(new_args "")
+    set(new_sources "")
+    foreach(maybe_src IN LISTS txs_UNPARSED_ARGUMENTS)
+        if(NOT maybe_src MATCHES "\.[Xx][Aa][Mm][Ll]$")
+            list(APPEND new_args "${maybe_src}")
+            continue()
+        endif()
+
+        list(APPEND new_args "${maybe_src}")
+        list(APPEND new_sources "${maybe_src}")
+        foreach(candidate_file IN ITEMS "${maybe_src}.cpp" "${maybe_src}.h")
+            cmake_path(ABSOLUTE_PATH candidate_file BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" NORMALIZE OUTPUT_VARIABLE candidate_abs)
+            if(NOT EXISTS "${candidate_abs}")
+                continue()
+            endif()
+            list(APPEND new_args "${candidate_file}")
+        endforeach()
+    endforeach()
+
+    target_sources(${TARGET} ${new_args})
+    if(txs_VS_XAML_TYPE)
+        set_source_files_properties(${new_sources} PROPERTIES VS_XAML_TYPE ${txs_VS_XAML_TYPE})
+    endif()
+endfunction()
