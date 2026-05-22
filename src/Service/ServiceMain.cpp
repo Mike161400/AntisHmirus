@@ -74,9 +74,10 @@ void WINAPI ServiceMain(DWORD, LPWSTR*)
 
     SetServiceStatus(g_StatusHandle, &g_ServiceStatus);
 
-    LaunchGuiInAllUserSessions();
-
     ReportStatus(SERVICE_RUNNING);
+
+    Sleep(3000);
+    LaunchGuiInAllUserSessions();
 
     // По ТЗ служба работает, пока RPC-сервер не будет остановлен.
     StartRpcServer(g_StopEvent);

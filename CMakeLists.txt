@@ -150,6 +150,8 @@ target_sources(AntiShmirus PRIVATE
     "src/AppEntry.cpp"
     "src/StartupDiagnostics.cpp"
     "src/StartupDiagnostics.h"
+    "src/ServiceClient.cpp"
+    "src/ServiceClient.h"
     "src/TrayIcon.cpp"
     "src/TrayIcon.h"
     "src/RpcClient.cpp"
@@ -183,6 +185,7 @@ target_include_directories(AntiShmirus PRIVATE
 target_link_libraries(AntiShmirus PRIVATE
     shell32
     rpcrt4
+    advapi32
 )
 
 wasdk_self_contained_setup(AntiShmirus "${Microsoft_WindowsAppSDK_PATH}" "${WASDK_CPU}")
