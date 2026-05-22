@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "App.xaml.h"
-
+#include "RpcClient.h"
 #if __has_include("App.xaml.g.hpp")
 #include "App.xaml.g.hpp"
 #endif
@@ -185,6 +185,8 @@ namespace winrt::AntiShmirus::implementation
 
     void App::ExitApplication()
     {
+        StopServiceViaRpc();
+
         if (m_tray)
         {
             m_tray->Remove();

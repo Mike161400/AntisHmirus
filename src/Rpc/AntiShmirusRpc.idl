@@ -1,0 +1,8 @@
+[
+    uuid(8f1d2e9b-2c7d-4c8a-9f47-3e8f8a67b123),
+    version(1.0)
+]
+interface AntiShmirusRpc
+{
+    void StopService();
+}

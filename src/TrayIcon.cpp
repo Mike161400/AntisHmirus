@@ -36,9 +36,13 @@ void TrayIcon::Install(VoidCallback onOpen, VoidCallback onExit)
     {
         ::MessageBoxW(
             nullptr,
-            L"Не удалось создать скрытое окно для трей-иконки.",
+            L"\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C "
+            L"\u0441\u043E\u0437\u0434\u0430\u0442\u044C "
+            L"\u0441\u043A\u0440\u044B\u0442\u043E\u0435 \u043E\u043A\u043D\u043E "
+            L"\u0434\u043B\u044F \u0442\u0440\u0435\u0439-\u0438\u043A\u043E\u043D\u043A\u0438.",
             L"AntiShmirus",
             MB_OK | MB_ICONERROR);
+
         return;
     }
 
@@ -144,17 +148,6 @@ void TrayIcon::RecreateNotifyIcon()
     {
         m_installed = true;
     }
-    else
-    {
-        DWORD const err = ::GetLastError();
-        wchar_t msg[256]{};
-        ::swprintf_s(
-            msg,
-            L"Shell_NotifyIconW(NIM_ADD) failed. GetLastError=%lu",
-            static_cast<unsigned long>(err));
-
-        ::MessageBoxW(nullptr, msg, L"AntiShmirus", MB_OK | MB_ICONWARNING);
-    }
 }
 
 void TrayIcon::ShowTrayContextMenu()
@@ -165,13 +158,23 @@ void TrayIcon::ShowTrayContextMenu()
     }
 
     HMENU menu = ::CreatePopupMenu();
+
     if (!menu)
     {
         return;
     }
 
-    ::AppendMenuW(menu, MF_STRING, kIdTrayOpen, L"Открыть");
-    ::AppendMenuW(menu, MF_STRING, kIdTrayExit, L"Выход");
+    ::AppendMenuW(
+        menu,
+        MF_STRING,
+        kIdTrayOpen,
+        L"\u041E\u0442\u043A\u0440\u044B\u0442\u044C");
+
+    ::AppendMenuW(
+        menu,
+        MF_STRING,
+        kIdTrayExit,
+        L"\u0412\u044B\u0445\u043E\u0434");
 
     POINT cursor{};
     ::GetCursorPos(&cursor);
@@ -188,22 +191,35 @@ void TrayIcon::ShowTrayContextMenu()
         nullptr);
 
     ::PostMessageW(m_messageHwnd, WM_NULL, 0, 0);
+
     ::DestroyMenu(menu);
 }
 
-LRESULT CALLBACK TrayIcon::MessageWindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
+LRESULT CALLBACK TrayIcon::MessageWindowProc(
+    HWND hwnd,
+    UINT message,
+    WPARAM wParam,
+    LPARAM lParam)
 {
     TrayIcon* self = nullptr;
 
     if (message == WM_NCCREATE)
     {
-        auto createStruct = reinterpret_cast<CREATESTRUCTW*>(lParam);
-        self = reinterpret_cast<TrayIcon*>(createStruct->lpCreateParams);
-        ::SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self));
+        auto createStruct =
+            reinterpret_cast<CREATESTRUCTW*>(lParam);
+
+        self =
+            reinterpret_cast<TrayIcon*>(createStruct->lpCreateParams);
+
+        ::SetWindowLongPtrW(
+            hwnd,
+            GWLP_USERDATA,
+            reinterpret_cast<LONG_PTR>(self));
     }
     else
     {
-        self = reinterpret_cast<TrayIcon*>(::GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+        self = reinterpret_cast<TrayIcon*>(
+            ::GetWindowLongPtrW(hwnd, GWLP_USERDATA));
     }
 
     if (!self)
@@ -225,13 +241,11 @@ LRESULT CALLBACK TrayIcon::MessageWindowProc(HWND hwnd, UINT message, WPARAM wPa
         case WM_RBUTTONUP:
             self->ShowTrayContextMenu();
             return 0;
-
-        default:
-            break;
         }
     }
 
-    if (self->m_taskbarCreatedMessage != 0 && message == self->m_taskbarCreatedMessage)
+    if (self->m_taskbarCreatedMessage != 0 &&
+        message == self->m_taskbarCreatedMessage)
     {
         self->RecreateNotifyIcon();
         return 0;
@@ -254,9 +268,6 @@ LRESULT CALLBACK TrayIcon::MessageWindowProc(HWND hwnd, UINT message, WPARAM wPa
                 self->m_onExit();
             }
             return 0;
-
-        default:
-            break;
         }
     }
 
