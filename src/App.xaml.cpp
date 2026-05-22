@@ -1,6 +1,9 @@
 #include "pch.h"
 #include "App.xaml.h"
 
+#include "RpcClient.h"
+#include "ServiceClient.h"
+
 #if __has_include("App.xaml.g.hpp")
 #include "App.xaml.g.hpp"
 #endif
@@ -43,6 +46,12 @@ namespace winrt::AntiShmirus::implementation
     {
         AntiShmirus_Dbg(L"OnLaunched entered");
 
+        if (!EnsureServiceOrExitIfNeeded())
+        {
+            Application::Current().Exit();
+            return;
+        }
+
         try
         {
             Application::Current().DispatcherShutdownMode(
@@ -58,7 +67,6 @@ namespace winrt::AntiShmirus::implementation
 
             auto fileText = Microsoft::UI::Xaml::Controls::TextBlock();
             fileText.Text(L"File");
-
             fileText.FontSize(18);
             fileText.HorizontalAlignment(Microsoft::UI::Xaml::HorizontalAlignment::Center);
 
@@ -185,6 +193,8 @@ namespace winrt::AntiShmirus::implementation
 
     void App::ExitApplication()
     {
+        StopServiceViaRpc();
+
         if (m_tray)
         {
             m_tray->Remove();
